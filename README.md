@@ -1,0 +1,42 @@
+# TuitionTally
+
+TuitionTally is a web app for tutors to manage students, attendance, lesson
+notes, and monthly fees.
+
+## Requirements
+
+- Node.js 20.19+ (Node.js 24 recommended)
+- npm
+- A MongoDB Atlas cluster
+
+## Configure MongoDB
+
+1. Copy `server/.env.example` to `server/.env`.
+2. Replace `MONGODB_URI` with your MongoDB Atlas connection string.
+3. In Atlas, allow your development machine's IP address and create a database
+   user with access to the app database.
+
+Keep credentials in `server/.env`; it is excluded from Git. Do not commit the
+Atlas connection string.
+
+## Install and run
+
+In one terminal:
+
+```powershell
+cd server
+npm install
+npm run dev
+```
+
+In a second terminal:
+
+```powershell
+cd client
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite. The client proxies `/api` requests to the
+server at `http://localhost:5000`. The API health check is available at
+`http://localhost:5000/api/health`.
