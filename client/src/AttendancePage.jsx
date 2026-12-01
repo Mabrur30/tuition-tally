@@ -462,14 +462,18 @@ function StudentAttendanceCard({
 
       {record?.present && (
         <div className="lesson-editor">
-          <FloatingInput
-            label="Topic taught"
-            maxLength="500"
-            onChange={(event) => setTopic(event.target.value)}
-            value={topic}
-          />
-          <label>
-            Homework given
+          <label className="lesson-field">
+            <span>Topic taught</span>
+            <input
+              maxLength="500"
+              onChange={(event) => setTopic(event.target.value)}
+              placeholder="Enter lesson topic"
+              type="text"
+              value={topic}
+            />
+          </label>
+          <label className="lesson-field">
+            <span>Homework given</span>
             <textarea
               maxLength="500"
               onChange={(event) => setHomework(event.target.value)}
@@ -503,7 +507,12 @@ function StudentAttendanceCard({
                   {formatDay(lesson.date)}
                 </time>
                 <p>{lesson.topic || 'Lesson recorded'}</p>
-                {lesson.homework && <small>Homework: {lesson.homework}</small>}
+                {lesson.homework && (
+                  <small>
+                    <span>Homework</span>
+                    {lesson.homework}
+                  </small>
+                )}
               </li>
             ))}
           </ol>

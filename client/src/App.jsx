@@ -31,6 +31,17 @@ const EMPTY_STUDENT = {
   guardianPhone: '',
 }
 
+function getUserInitials(name) {
+  return String(name ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase()
+}
+
 function App() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -279,7 +290,9 @@ function App() {
   )
 
   return (
-    <main className="app-shell">
+    <main
+      className={`app-shell${activePage === 'attendance' ? ' attendance-shell' : ''}`}
+    >
       <header className="topbar">
         <Link className="brand" to="/" aria-label="TuitionTally home">
           <img
@@ -325,6 +338,11 @@ function App() {
         </nav>
         <div className="topbar-actions">
           <div className="account-actions">
+            {activePage === 'attendance' && (
+              <span className="account-avatar" aria-hidden="true">
+                {getUserInitials(user.name)}
+              </span>
+            )}
             <span className="account-name">{user.name}</span>
             <button
               className="logout-button"

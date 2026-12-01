@@ -25,6 +25,79 @@
   box-shadow: var(--shadow-sm);
 }
 
+.attendance-shell {
+  --color-primary: #0d9488;
+  --color-primary-hover: #0f766e;
+  --color-primary-strong: #0f766e;
+  --color-primary-soft: #f0fdfa;
+  --color-primary-contrast: #fff;
+  --color-text: #1e293b;
+  --color-muted: #334155;
+  --color-background: #f0fdfa;
+  --color-surface: #fff;
+  --color-surface-muted: #f0fdfa;
+  --color-border: #e5e7eb;
+  --color-border-soft: #f1f5f9;
+  --color-success: #10b981;
+  --color-success-soft: #d1fae5;
+  --color-success-border: #d1fae5;
+  --color-danger: #ef4444;
+  --color-danger-soft: #fee2e2;
+  --color-danger-border: #fee2e2;
+  --color-focus: #0d9488;
+}
+
+.attendance-shell .topbar {
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.attendance-shell .primary-navigation {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.attendance-shell .page-nav-button {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.attendance-shell .page-nav-button[aria-current='page'] {
+  background: #f0fdfa;
+  color: #0f766e;
+}
+
+.attendance-shell .account-actions {
+  gap: 10px;
+}
+
+.attendance-shell .account-avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid #d1fae5;
+  border-radius: 50%;
+  background: #f0fdfa;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.attendance-shell .logout-button {
+  min-height: 36px;
+  border-radius: 10px;
+}
+
+.attendance-shell .topbar-actions {
+  gap: 12px;
+}
+
 .brand {
   grid-area: brand;
   display: inline-flex;
@@ -463,6 +536,13 @@ td:last-child {
 
   .page-nav-button {
     flex: 0 0 auto;
+  }
+
+  .attendance-shell .primary-navigation {
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
   }
 }
 
