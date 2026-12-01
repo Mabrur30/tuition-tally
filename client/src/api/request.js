@@ -1,5 +1,6 @@
 const TOKEN_KEY = 'tuitiontally-token'
 const UNAUTHORIZED_EVENT = 'tuitiontally:unauthorized'
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 
 let tokenInMemory = null
 
@@ -31,7 +32,10 @@ export async function apiRequest(path, options = {}) {
     headers.set('Content-Type', 'application/json')
   }
 
-  const response = await fetch(path, { ...options, headers })
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+  })
   if (response.status === 401) {
     setAuthToken(null)
     window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))

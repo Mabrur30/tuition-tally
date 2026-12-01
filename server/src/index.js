@@ -14,8 +14,46 @@ const User = require('./models/User')
 
 const app = express()
 const port = Number(process.env.PORT || 5000)
+const allowedOrigins = new Set(
+  (process.env.CLIENT_ORIGIN || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+)
 
+if (app.get('env') === 'development') {
+  allowedOrigins.add('http://localhost:5173')
+}
+
+app.set('trust proxy', 1)
 app.use(helmet())
+app.use((request, response, next) => {
+  const origin = request.get('Origin')
+  const isAllowedOrigin = origin && allowedOrigins.has(origin)
+
+  if (isAllowedOrigin) {
+    response.setHeader('Access-Control-Allow-Origin', origin)
+    response.vary('Origin')
+  }
+
+  if (request.method === 'OPTIONS') {
+    if (!isAllowedOrigin) {
+      return response.sendStatus(403)
+    }
+
+    response.setHeader(
+      'Access-Control-Allow-Methods',
+      'GET,HEAD,POST,PUT,DELETE,OPTIONS',
+    )
+    response.setHeader(
+      'Access-Control-Allow-Headers',
+      'Content-Type,Authorization',
+    )
+    return response.sendStatus(204)
+  }
+
+  next()
+})
 app.use(express.json())
 
 app.get('/health', (request, response) => {
