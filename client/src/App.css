@@ -114,30 +114,6 @@
   color: var(--color-primary-strong);
 }
 
-.api-status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-muted);
-  font-size: var(--font-size-xs);
-  white-space: nowrap;
-}
-
-.status-dot {
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-warning);
-}
-
-.api-status.connected .status-dot {
-  background: var(--color-primary);
-}
-
-.api-status.unavailable .status-dot {
-  background: var(--color-danger);
-}
-
 .students-page {
   flex: 1;
   padding: var(--space-9) 0 var(--space-10);
@@ -546,10 +522,6 @@ td:last-child {
     flex: 0 0 auto;
     padding-right: var(--space-3);
     padding-left: var(--space-3);
-  }
-
-  .api-status {
-    font-size: 10px;
   }
 
   .students-page {

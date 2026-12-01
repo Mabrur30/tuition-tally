@@ -45,6 +45,14 @@ function AuthPage({
   return (
     <section className="auth-page" aria-labelledby="auth-title">
       <div className="auth-card">
+        <Link
+          aria-label="Return to landing page"
+          className="auth-home-button"
+          title="Return to landing page"
+          to="/"
+        >
+          ×
+        </Link>
         <Link className="auth-card-brand" to="/" aria-label="TuitionTally home">
           <img src="/tuitiontally-logo.jfif" alt="TuitionTally logo" />
           <span>TuitionTally</span>

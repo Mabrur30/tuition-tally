@@ -35,7 +35,6 @@ function App() {
   const location = useLocation()
   const navigate = useNavigate()
   const activePage = location.pathname.split('/')[2] || 'students'
-  const [apiStatus, setApiStatus] = useState('checking')
   const [user, setUser] = useState(null)
   const [authChecking, setAuthChecking] = useState(true)
   const [authError, setAuthError] = useState('')
@@ -110,11 +109,9 @@ function App() {
     setError('')
     try {
       setStudents(await getStudents())
-      setApiStatus('connected')
     } catch (requestError) {
       setError(requestError.message)
       showToast('error', requestError.message)
-      setApiStatus('unavailable')
     } finally {
       setLoading(false)
     }
@@ -337,14 +334,6 @@ function App() {
               Log out
             </button>
           </div>
-          <span className={`api-status ${apiStatus}`}>
-            <span className="status-dot" />
-            {apiStatus === 'checking'
-              ? 'Connecting'
-              : apiStatus === 'connected'
-                ? 'API connected'
-                : 'API unavailable'}
-          </span>
         </div>
       </header>
 
