@@ -3,6 +3,9 @@
 TuitionTally is a web app for tutors to manage students, attendance, lesson
 notes, and monthly fees.
 
+The current backend setup connects to MongoDB and exposes a health check.
+Student models and CRUD routes are not included yet.
+
 ## Requirements
 
 - Node.js 20.19+ (Node.js 24 recommended)
@@ -37,6 +40,10 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. The client proxies `/api` requests to the
-server at `http://localhost:5000`. The API health check is available at
-`http://localhost:5000/api/health`.
+Open the local URL printed by Vite. The database health check is available at
+`http://localhost:5000/health`.
+
+## Code quality
+
+Run `npm run lint` and `npm run format:check` from either `client/` or
+`server/`. Use `npm run format` to apply Prettier formatting.
