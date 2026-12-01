@@ -12,8 +12,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fluentui/react-button": "^9.11.4",
+    "@fluentui/react-provider": "^9.22.24",
+    "@fluentui/react-theme": "^9.2.3",
+    "motion": "^14.14.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

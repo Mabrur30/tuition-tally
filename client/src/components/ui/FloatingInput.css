@@ -1,0 +1,60 @@
+.floating-input {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.floating-input__field {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 18px 12px 8px;
+  border: 0;
+  border-bottom: 2px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 160ms ease;
+}
+
+.floating-input__field:focus {
+  border-bottom-color: var(--color-primary);
+}
+
+.floating-input__field:focus-visible {
+  outline: none;
+}
+
+.floating-input__label {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  display: flex;
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.floating-input__label > span {
+  display: inline-block;
+  white-space: pre;
+}
+
+.floating-input__field:disabled {
+  color: var(--color-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-input__field {
+    transition: none;
+  }
+}

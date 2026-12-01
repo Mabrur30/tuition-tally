@@ -2,6 +2,12 @@ const mongoose = require('mongoose')
 
 const attendanceSchema = new mongoose.Schema(
   {
+    tutor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     student: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Student',

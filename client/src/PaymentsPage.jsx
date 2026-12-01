@@ -1,7 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
-import { createPayment, getStudentPayments } from './api/payments.js'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  createPayment,
+  deletePayment,
+  getStudentPayments,
+} from './api/payments.js'
 import { getStudents } from './api/students.js'
 import './PaymentsPage.css'
+import ConfirmDialog from './components/ui/ConfirmDialog.jsx'
+import FloatingInput from './components/ui/FloatingInput.jsx'
+import LoadingSpinner from './components/ui/LoadingSpinner.jsx'
+import formatMoney from './utils/formatMoney.js'
+import { Link } from 'react-router-dom'
 
 function getTodayDate() {
   const today = new Date()
@@ -22,7 +31,7 @@ function formatPaymentDate(value) {
     : 'Unknown date'
 }
 
-function PaymentsPage() {
+function PaymentsPage({ onToast }) {
   const [students, setStudents] = useState([])
   const [selectedStudentId, setSelectedStudentId] = useState('')
   const [payments, setPayments] = useState([])
@@ -33,8 +42,10 @@ function PaymentsPage() {
   const [studentsLoading, setStudentsLoading] = useState(true)
   const [paymentsLoading, setPaymentsLoading] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [paymentToDelete, setPaymentToDelete] = useState(null)
+  const [deletingPaymentId, setDeletingPaymentId] = useState('')
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const paymentFormRef = useRef(null)
 
   useEffect(() => {
     let active = true
@@ -50,6 +61,7 @@ function PaymentsPage() {
       } catch (requestError) {
         if (active) {
           setError(requestError.message)
+          onToast('error', requestError.message)
         }
       } finally {
         if (active) {
@@ -62,7 +74,7 @@ function PaymentsPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [onToast])
 
   const loadPayments = useCallback(async () => {
     if (!selectedStudentId) {
@@ -76,10 +88,11 @@ function PaymentsPage() {
       setPayments(await getStudentPayments(selectedStudentId))
     } catch (requestError) {
       setError(requestError.message)
+      onToast('error', requestError.message)
     } finally {
       setPaymentsLoading(false)
     }
-  }, [selectedStudentId])
+  }, [onToast, selectedStudentId])
 
   useEffect(() => {
     loadPayments()
@@ -89,7 +102,6 @@ function PaymentsPage() {
     event.preventDefault()
     setSaving(true)
     setError('')
-    setNotice('')
     try {
       await createPayment({
         studentId: selectedStudentId,
@@ -100,13 +112,38 @@ function PaymentsPage() {
       })
       setAmount('')
       setNote('')
-      setNotice('Payment recorded.')
+      onToast('success', 'Payment recorded.')
       await loadPayments()
     } catch (requestError) {
-      setError(requestError.message)
+      onToast('error', requestError.message)
     } finally {
       setSaving(false)
     }
+  }
+
+  async function confirmDeletePayment() {
+    if (!paymentToDelete) {
+      return
+    }
+
+    const payment = paymentToDelete
+    setDeletingPaymentId(payment._id)
+    setError('')
+    try {
+      await deletePayment(payment._id)
+      setPaymentToDelete(null)
+      onToast('success', 'Payment deleted.')
+      await loadPayments()
+    } catch (requestError) {
+      onToast('error', requestError.message)
+    } finally {
+      setDeletingPaymentId('')
+    }
+  }
+
+  function focusPaymentForm() {
+    paymentFormRef.current?.scrollIntoView({ block: 'center' })
+    paymentFormRef.current?.querySelector('select')?.focus()
   }
 
   const selectedStudent = students.find(
@@ -133,19 +170,23 @@ function PaymentsPage() {
           {error}
         </p>
       )}
-      {notice && (
-        <p className="message success-message" role="status">
-          {notice}
-        </p>
-      )}
 
       {studentsLoading ? (
-        <p className="empty-state">Loading students…</p>
+        <LoadingSpinner label="Loading students…" />
       ) : students.length === 0 ? (
-        <p className="empty-state">Add a student before recording payments.</p>
+        <div className="empty-state">
+          <p>
+            No students yet. Add your first student before recording payments.
+          </p>
+          <div className="empty-state-actions">
+            <Link className="primary-button" to="/app/students">
+              Add a student
+            </Link>
+          </div>
+        </div>
       ) : (
         <div className="payment-layout">
-          <section className="panel payment-form-panel">
+          <section className="panel payment-form-panel" ref={paymentFormRef}>
             <h2>Record a payment</h2>
             <form className="payment-form" onSubmit={handleSubmit}>
               <label>
@@ -163,45 +204,37 @@ function PaymentsPage() {
                 </select>
               </label>
               <div className="payment-fields">
-                <label>
-                  Amount
-                  <input
-                    min="0.01"
-                    onChange={(event) => setAmount(event.target.value)}
-                    required
-                    step="0.01"
-                    type="number"
-                    value={amount}
-                  />
-                </label>
-                <label>
-                  Payment date
-                  <input
-                    onChange={(event) => setDate(event.target.value)}
-                    required
-                    type="date"
-                    value={date}
-                  />
-                </label>
+                <FloatingInput
+                  label="Amount"
+                  min="0.01"
+                  onChange={(event) => setAmount(event.target.value)}
+                  required
+                  step="0.01"
+                  type="number"
+                  value={amount}
+                />
+                <FloatingInput
+                  label="Payment date"
+                  onChange={(event) => setDate(event.target.value)}
+                  required
+                  type="date"
+                  value={date}
+                />
               </div>
               <div className="payment-fields">
-                <label>
-                  Month paid
-                  <input
-                    onChange={(event) => setMonth(event.target.value)}
-                    required
-                    type="month"
-                    value={month}
-                  />
-                </label>
-                <label>
-                  Note (optional)
-                  <input
-                    maxLength="500"
-                    onChange={(event) => setNote(event.target.value)}
-                    value={note}
-                  />
-                </label>
+                <FloatingInput
+                  label="Month paid"
+                  onChange={(event) => setMonth(event.target.value)}
+                  required
+                  type="month"
+                  value={month}
+                />
+                <FloatingInput
+                  label="Note (optional)"
+                  maxLength="500"
+                  onChange={(event) => setNote(event.target.value)}
+                  value={note}
+                />
               </div>
               <button
                 className="primary-button"
@@ -230,20 +263,37 @@ function PaymentsPage() {
               </button>
             </div>
             {paymentsLoading ? (
-              <p className="empty-state">Loading payments…</p>
+              <LoadingSpinner label="Loading payments…" />
             ) : payments.length === 0 ? (
-              <p className="empty-state">
-                No payments recorded for this student.
-              </p>
+              <div className="empty-state">
+                <p>No payments recorded for this student yet.</p>
+                <div className="empty-state-actions">
+                  <button
+                    className="primary-button"
+                    onClick={focusPaymentForm}
+                    type="button"
+                  >
+                    Record a payment
+                  </button>
+                </div>
+              </div>
             ) : (
               <ol className="payment-list">
                 {payments.map((payment) => (
                   <li key={payment._id}>
-                    <div className="payment-summary">
-                      <strong>
-                        ৳{Number(payment.amount).toLocaleString()}
-                      </strong>
-                      <span>{formatPaymentDate(payment.date)}</span>
+                    <div className="payment-item-heading">
+                      <div className="payment-summary">
+                        <strong>{formatMoney(payment.amount)}</strong>
+                        <span>{formatPaymentDate(payment.date)}</span>
+                      </div>
+                      <button
+                        className="text-button delete-button"
+                        disabled={deletingPaymentId === payment._id}
+                        onClick={() => setPaymentToDelete(payment)}
+                        type="button"
+                      >
+                        Delete
+                      </button>
                     </div>
                     <p className="payment-month">For {payment.month}</p>
                     {payment.note && (
@@ -256,6 +306,17 @@ function PaymentsPage() {
           </section>
         </div>
       )}
+      <ConfirmDialog
+        confirmLabel="Delete payment"
+        isBusy={Boolean(
+          paymentToDelete && deletingPaymentId === paymentToDelete._id,
+        )}
+        message="Delete this payment? This cannot be undone."
+        onCancel={() => setPaymentToDelete(null)}
+        onConfirm={confirmDeletePayment}
+        open={Boolean(paymentToDelete)}
+        title="Delete payment?"
+      />
     </section>
   )
 }

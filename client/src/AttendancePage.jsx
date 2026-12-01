@@ -6,6 +6,9 @@ import {
 } from './api/attendance.js'
 import { getStudents } from './api/students.js'
 import './AttendancePage.css'
+import LoadingSpinner from './components/ui/LoadingSpinner.jsx'
+import FloatingInput from './components/ui/FloatingInput.jsx'
+import { Link } from 'react-router-dom'
 
 function getTodayDate() {
   const today = new Date()
@@ -34,7 +37,7 @@ function formatDay(value) {
   return new Date(`${day}T00:00:00`).toLocaleDateString()
 }
 
-function AttendancePage() {
+function AttendancePage({ onToast }) {
   const [date, setDate] = useState(getTodayDate)
   const [students, setStudents] = useState([])
   const [dailyRecords, setDailyRecords] = useState({})
@@ -42,7 +45,6 @@ function AttendancePage() {
   const [loading, setLoading] = useState(true)
   const [savingStudentId, setSavingStudentId] = useState('')
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
 
   const loadAttendance = useCallback(async () => {
     setLoading(true)
@@ -71,10 +73,11 @@ function AttendancePage() {
       setHistoryByStudent(Object.fromEntries(histories))
     } catch (requestError) {
       setError(requestError.message)
+      onToast('error', requestError.message)
     } finally {
       setLoading(false)
     }
-  }, [date])
+  }, [date, onToast])
 
   useEffect(() => {
     loadAttendance()
@@ -102,7 +105,6 @@ function AttendancePage() {
     const existing = dailyRecords[studentId]
     setSavingStudentId(studentId)
     setError('')
-    setNotice('')
     try {
       const record = await markAttendance({
         studentId,
@@ -112,9 +114,10 @@ function AttendancePage() {
         homework: present ? (notes.homework ?? existing?.homework ?? '') : '',
       })
       applyAttendanceRecord(record)
-      setNotice(present ? 'Attendance saved.' : 'Marked absent.')
+      onToast('success', present ? 'Attendance saved.' : 'Marked absent.')
     } catch (requestError) {
       setError(requestError.message)
+      onToast('error', requestError.message)
     } finally {
       setSavingStudentId('')
     }
@@ -133,15 +136,14 @@ function AttendancePage() {
             Mark each student and keep lesson notes together.
           </p>
         </div>
-        <label className="attendance-date">
-          <span>Date</span>
-          <input
-            aria-label="Attendance date"
+        <div className="attendance-date">
+          <FloatingInput
+            label="Date"
             onChange={(event) => setDate(event.target.value)}
             type="date"
             value={date}
           />
-        </label>
+        </div>
       </div>
 
       {error && (
@@ -149,18 +151,19 @@ function AttendancePage() {
           {error}
         </p>
       )}
-      {notice && (
-        <p className="message success-message" role="status">
-          {notice}
-        </p>
-      )}
-
       {loading ? (
-        <p className="empty-state">Loading attendance…</p>
+        <LoadingSpinner label="Loading attendance…" />
       ) : students.length === 0 ? (
-        <p className="empty-state">
-          No students yet. Add students before marking attendance.
-        </p>
+        <div className="empty-state">
+          <p>
+            No students yet. Add your first student before marking attendance.
+          </p>
+          <div className="empty-state-actions">
+            <Link className="primary-button" to="/app/students">
+              Add a student
+            </Link>
+          </div>
+        </div>
       ) : (
         <div className="attendance-list">
           {students.map((student) => (
@@ -224,7 +227,7 @@ function StudentAttendanceCard({
           onClick={() => onMark(true)}
           type="button"
         >
-          Present
+          {isSaving ? 'Saving…' : 'Present'}
         </button>
         <button
           className={`attendance-choice absent-choice ${
@@ -234,21 +237,18 @@ function StudentAttendanceCard({
           onClick={() => onMark(false)}
           type="button"
         >
-          Absent
+          {isSaving ? 'Saving…' : 'Absent'}
         </button>
       </div>
 
       {record?.present && (
         <div className="lesson-editor">
-          <label>
-            Topic taught
-            <input
-              maxLength="500"
-              onChange={(event) => setTopic(event.target.value)}
-              placeholder="What did you teach?"
-              value={topic}
-            />
-          </label>
+          <FloatingInput
+            label="Topic taught"
+            maxLength="500"
+            onChange={(event) => setTopic(event.target.value)}
+            value={topic}
+          />
           <label>
             Homework given
             <textarea

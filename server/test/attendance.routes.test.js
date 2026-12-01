@@ -4,6 +4,8 @@ const express = require('express')
 const { createAttendanceRouter } = require('../src/routes/attendance')
 
 const studentId = '507f1f77bcf86cd799439011'
+const tutorId = '507f1f77bcf86cd799439021'
+const otherTutorId = '507f1f77bcf86cd799439022'
 const day = '2026-12-01'
 const validAttendance = {
   studentId,
@@ -13,9 +15,18 @@ const validAttendance = {
   homework: 'Pages 10-11',
 }
 
-async function startServer(testContext, attendanceModel, studentModel) {
+async function startServer(
+  testContext,
+  attendanceModel,
+  studentModel,
+  authenticatedTutor = tutorId,
+) {
   const app = express()
   app.use(express.json())
+  app.use((request, response, next) => {
+    request.auth = { userId: authenticatedTutor }
+    next()
+  })
   app.use(
     '/api/attendance',
     createAttendanceRouter(attendanceModel, studentModel),
@@ -60,10 +71,11 @@ test('marking the same student twice on one day updates one record', async (test
   const attendanceModel = {
     async findOneAndUpdate(filter, update, options) {
       upsertCalls.push({ filter, update, options })
-      const key = `${filter.student}:${filter.date.toISOString()}`
+      const key = `${filter.tutor}:${filter.student}:${filter.date.toISOString()}`
       const existing = records.get(key)
       const record = {
         _id: existing?._id ?? 'attendance-1',
+        tutor: filter.tutor,
         student: filter.student,
         date: filter.date,
         ...existing,
@@ -74,12 +86,15 @@ test('marking the same student twice on one day updates one record', async (test
     },
   }
   const baseUrl = await startServer(testContext, attendanceModel, {
-    exists: async () => ({ _id: studentId }),
+    exists: async (filter) => {
+      assert.deepEqual(filter, { _id: studentId, tutor: tutorId })
+      return { _id: studentId }
+    },
   })
 
   const firstResponse = await fetch(
     `${baseUrl}/api/attendance`,
-    jsonOptions('POST', validAttendance),
+    jsonOptions('POST', { ...validAttendance, tutor: otherTutorId }),
   )
   const secondAttendance = {
     ...validAttendance,
@@ -98,7 +113,9 @@ test('marking the same student twice on one day updates one record', async (test
   assert.deepEqual(upsertCalls[0].filter, {
     student: studentId,
     date: new Date(`${day}T00:00:00.000Z`),
+    tutor: tutorId,
   })
+  assert.equal(upsertCalls[0].update.$set.tutor, tutorId)
   assert.equal(upsertCalls[0].options.upsert, true)
   assert.equal(upsertCalls[1].options.upsert, true)
   assert.equal(records.values().next().value.topic, 'Equivalent fractions')
@@ -119,7 +136,8 @@ test('POST /api/attendance rejects invalid fields and unknown students', async (
       },
     },
     {
-      exists: async () => {
+      exists: async (filter) => {
+        assert.deepEqual(filter, { _id: studentId, tutor: tutorId })
         studentLookupCount += 1
         return null
       },
@@ -155,13 +173,18 @@ test('GET student attendance is newest first', async (testContext) => {
     testContext,
     {
       find: (filter) => {
-        assert.deepEqual(filter, { student: studentId })
+        assert.deepEqual(filter, { student: studentId, tutor: tutorId })
         return sortedQuery(rows, (sort) => {
           sortOptions = sort
         })
       },
     },
-    { exists: async () => ({ _id: studentId }) },
+    {
+      exists: async (filter) => {
+        assert.deepEqual(filter, { _id: studentId, tutor: tutorId })
+        return { _id: studentId }
+      },
+    },
   )
 
   const response = await fetch(`${baseUrl}/api/attendance/student/${studentId}`)
@@ -190,6 +213,7 @@ test('GET date attendance uses a validated day-only date', async (testContext) =
   assert.equal(response.status, 200)
   assert.deepEqual(findFilter, {
     date: new Date(`${day}T00:00:00.000Z`),
+    tutor: tutorId,
   })
   assert.deepEqual(await response.json(), rows)
 })

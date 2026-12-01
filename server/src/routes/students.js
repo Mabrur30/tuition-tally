@@ -14,7 +14,7 @@ function createStudentRouter(StudentModel = Student) {
   const router = express.Router()
 
   router.get('/', async (request, response) => {
-    const students = await StudentModel.find()
+    const students = await StudentModel.find({ tutor: request.auth.userId })
     response.json(students)
   })
 
@@ -24,7 +24,10 @@ function createStudentRouter(StudentModel = Student) {
       return sendValidationError(response, errors)
     }
 
-    const student = await StudentModel.create(value)
+    const student = await StudentModel.create({
+      ...value,
+      tutor: request.auth.userId,
+    })
     response.status(201).json(student)
   })
 
@@ -38,8 +41,8 @@ function createStudentRouter(StudentModel = Student) {
       return sendValidationError(response, errors)
     }
 
-    const student = await StudentModel.findByIdAndUpdate(
-      request.params.id,
+    const student = await StudentModel.findOneAndUpdate(
+      { _id: request.params.id, tutor: request.auth.userId },
       value,
       { new: true, runValidators: true },
     )
@@ -55,7 +58,10 @@ function createStudentRouter(StudentModel = Student) {
       return response.status(400).json({ error: 'Invalid student id.' })
     }
 
-    const student = await StudentModel.findByIdAndDelete(request.params.id)
+    const student = await StudentModel.findOneAndDelete({
+      _id: request.params.id,
+      tutor: request.auth.userId,
+    })
     if (!student) {
       return response.status(404).json({ error: 'Student not found.' })
     }

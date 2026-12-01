@@ -20,12 +20,13 @@ function createPaymentRouter(PaymentModel = Payment, StudentModel = Student) {
       return sendValidationError(response, errors)
     }
 
-    const student = await StudentModel.exists({ _id: value.student })
+    const tutor = request.auth.userId
+    const student = await StudentModel.exists({ _id: value.student, tutor })
     if (!student) {
       return response.status(404).json({ error: 'Student not found.' })
     }
 
-    const payment = await PaymentModel.create(value)
+    const payment = await PaymentModel.create({ ...value, tutor })
     response.status(201).json(payment)
   })
 
@@ -35,12 +36,16 @@ function createPaymentRouter(PaymentModel = Payment, StudentModel = Student) {
       return response.status(400).json({ error: 'Invalid student id.' })
     }
 
-    const student = await StudentModel.exists({ _id: studentId })
+    const tutor = request.auth.userId
+    const student = await StudentModel.exists({ _id: studentId, tutor })
     if (!student) {
       return response.status(404).json({ error: 'Student not found.' })
     }
 
-    const payments = await PaymentModel.find({ student: studentId }).sort({
+    const payments = await PaymentModel.find({
+      student: studentId,
+      tutor,
+    }).sort({
       date: -1,
       createdAt: -1,
     })
@@ -55,7 +60,10 @@ function createPaymentRouter(PaymentModel = Payment, StudentModel = Student) {
         .json({ error: 'Month must use the YYYY-MM format.' })
     }
 
-    const payments = await PaymentModel.find({ month }).sort({
+    const payments = await PaymentModel.find({
+      month,
+      tutor: request.auth.userId,
+    }).sort({
       date: -1,
       createdAt: -1,
     })
@@ -67,7 +75,10 @@ function createPaymentRouter(PaymentModel = Payment, StudentModel = Student) {
       return response.status(400).json({ error: 'Invalid payment id.' })
     }
 
-    const payment = await PaymentModel.findByIdAndDelete(request.params.id)
+    const payment = await PaymentModel.findOneAndDelete({
+      _id: request.params.id,
+      tutor: request.auth.userId,
+    })
     if (!payment) {
       return response.status(404).json({ error: 'Payment not found.' })
     }

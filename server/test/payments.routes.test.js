@@ -5,6 +5,8 @@ const { createPaymentRouter } = require('../src/routes/payments')
 
 const studentId = '507f1f77bcf86cd799439011'
 const paymentId = '507f1f77bcf86cd799439012'
+const tutorId = '507f1f77bcf86cd799439021'
+const otherTutorId = '507f1f77bcf86cd799439022'
 const validPayment = {
   studentId,
   amount: 1250,
@@ -13,9 +15,18 @@ const validPayment = {
   note: 'December tuition',
 }
 
-async function startServer(testContext, paymentModel, studentModel) {
+async function startServer(
+  testContext,
+  paymentModel,
+  studentModel,
+  authenticatedTutor = tutorId,
+) {
   const app = express()
   app.use(express.json())
+  app.use((request, response, next) => {
+    request.auth = { userId: authenticatedTutor }
+    next()
+  })
   app.use('/api/payments', createPaymentRouter(paymentModel, studentModel))
 
   const server = app.listen(0, '127.0.0.1')
@@ -56,6 +67,7 @@ test('POST /api/payments validates and records a payment', async (testContext) =
   const payment = {
     _id: paymentId,
     student: studentId,
+    tutor: tutorId,
     amount: validPayment.amount,
     date: new Date(`${validPayment.date}T00:00:00.000Z`),
     month: validPayment.month,
@@ -69,17 +81,23 @@ test('POST /api/payments validates and records a payment', async (testContext) =
         return payment
       },
     },
-    { exists: async () => ({ _id: studentId }) },
+    {
+      exists: async (filter) => {
+        assert.deepEqual(filter, { _id: studentId, tutor: tutorId })
+        return { _id: studentId }
+      },
+    },
   )
 
   const response = await fetch(
     `${baseUrl}/api/payments`,
-    jsonOptions('POST', validPayment),
+    jsonOptions('POST', { ...validPayment, tutor: otherTutorId }),
   )
 
   assert.equal(response.status, 201)
   assert.deepEqual(createdPayment, {
     student: studentId,
+    tutor: tutorId,
     amount: validPayment.amount,
     date: new Date(`${validPayment.date}T00:00:00.000Z`),
     month: validPayment.month,
@@ -134,6 +152,33 @@ test('POST /api/payments returns 404 for an unknown student', async (testContext
   assert.equal((await response.json()).error, 'Student not found.')
 })
 
+test('POST /api/payments returns 404 for another tutor student', async (testContext) => {
+  let createCalls = 0
+  const baseUrl = await startServer(
+    testContext,
+    {
+      create: async () => {
+        createCalls += 1
+      },
+    },
+    {
+      exists: async (filter) => {
+        assert.deepEqual(filter, { _id: studentId, tutor: tutorId })
+        return filter.tutor === otherTutorId ? { _id: studentId } : null
+      },
+    },
+  )
+
+  const response = await fetch(
+    `${baseUrl}/api/payments`,
+    jsonOptions('POST', validPayment),
+  )
+
+  assert.equal(response.status, 404)
+  assert.equal((await response.json()).error, 'Student not found.')
+  assert.equal(createCalls, 0)
+})
+
 test('GET /api/payments/student/:studentId returns newest-first payments', async (testContext) => {
   let sortOptions
   const payments = [{ _id: paymentId, amount: 1250 }]
@@ -141,13 +186,18 @@ test('GET /api/payments/student/:studentId returns newest-first payments', async
     testContext,
     {
       find: (filter) => {
-        assert.deepEqual(filter, { student: studentId })
+        assert.deepEqual(filter, { student: studentId, tutor: tutorId })
         return sortedQuery(payments, (sort) => {
           sortOptions = sort
         })
       },
     },
-    { exists: async () => ({ _id: studentId }) },
+    {
+      exists: async (filter) => {
+        assert.deepEqual(filter, { _id: studentId, tutor: tutorId })
+        return { _id: studentId }
+      },
+    },
   )
 
   const response = await fetch(`${baseUrl}/api/payments/student/${studentId}`)
@@ -171,7 +221,7 @@ test('GET /api/payments/month/:month validates and filters the month', async (te
   const invalidResponse = await fetch(`${baseUrl}/api/payments/month/2026-13`)
 
   assert.equal(response.status, 200)
-  assert.deepEqual(findFilter, { month: '2026-12' })
+  assert.deepEqual(findFilter, { month: '2026-12', tutor: tutorId })
   assert.deepEqual(await response.json(), payments)
   assert.equal(invalidResponse.status, 400)
 })
@@ -180,9 +230,10 @@ test('DELETE /api/payments/:id deletes a payment or returns 404', async (testCon
   let deletedId
   let exists = true
   const baseUrl = await startServer(testContext, {
-    findByIdAndDelete: async (id) => {
-      deletedId = id
-      return exists ? { _id: id } : null
+    findOneAndDelete: async (filter) => {
+      deletedId = filter._id
+      assert.deepEqual(filter, { _id: paymentId, tutor: tutorId })
+      return exists ? { _id: filter._id } : null
     },
   })
 

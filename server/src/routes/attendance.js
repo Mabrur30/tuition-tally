@@ -24,15 +24,20 @@ function createAttendanceRouter(
       return sendValidationError(response, errors)
     }
 
-    const student = await StudentModel.exists({ _id: value.student })
+    const tutor = request.auth.userId
+    const student = await StudentModel.exists({
+      _id: value.student,
+      tutor,
+    })
     if (!student) {
       return response.status(404).json({ error: 'Student not found.' })
     }
 
     const attendance = await AttendanceModel.findOneAndUpdate(
-      { student: value.student, date: value.date },
+      { student: value.student, date: value.date, tutor },
       {
         $set: {
+          tutor,
           present: value.present,
           topic: value.topic,
           homework: value.homework,
@@ -54,15 +59,16 @@ function createAttendanceRouter(
       return response.status(400).json({ error: 'Invalid student id.' })
     }
 
-    const student = await StudentModel.exists({ _id: studentId })
+    const tutor = request.auth.userId
+    const student = await StudentModel.exists({ _id: studentId, tutor })
     if (!student) {
       return response.status(404).json({ error: 'Student not found.' })
     }
 
-    const attendance = await AttendanceModel.find({ student: studentId }).sort({
-      date: -1,
-      createdAt: -1,
-    })
+    const attendance = await AttendanceModel.find({
+      student: studentId,
+      tutor,
+    }).sort({ date: -1, createdAt: -1 })
     response.json(attendance)
   })
 
@@ -74,9 +80,10 @@ function createAttendanceRouter(
       })
     }
 
-    const attendance = await AttendanceModel.find({ date }).sort({
-      student: 1,
-    })
+    const attendance = await AttendanceModel.find({
+      date,
+      tutor: request.auth.userId,
+    }).sort({ student: 1 })
     response.json(attendance)
   })
 

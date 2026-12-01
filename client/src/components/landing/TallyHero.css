@@ -1,0 +1,763 @@
+.tally-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(36px, 5vw, 72px);
+  min-height: 640px;
+  padding: clamp(56px, 7vw, 88px) 0 clamp(64px, 8vw, 100px);
+}
+
+.tally-hero__beam {
+  position: absolute;
+  z-index: -1;
+  top: -20px;
+  bottom: 0;
+  left: 5%;
+  width: 90%;
+  pointer-events: none;
+  contain: layout paint;
+  background:
+    radial-gradient(
+      ellipse at 73% 45%,
+      rgb(255 221 165 / 32%) 0,
+      rgb(255 221 165 / 0%) 48%
+    ),
+    radial-gradient(
+      ellipse at 25% 35%,
+      rgb(205 236 224 / 34%) 0,
+      rgb(205 236 224 / 0%) 48%
+    ),
+    linear-gradient(
+      112deg,
+      rgb(255 255 255 / 0%) 18%,
+      rgb(255 248 230 / 38%) 49%,
+      rgb(255 255 255 / 0%) 78%
+    );
+  background-size: 100% 100%;
+  animation: tally-beam-drift 36s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.tally-hero__beam.is-active {
+  animation-play-state: running;
+  will-change: transform;
+}
+
+.tally-hero :where(button, a) {
+  transition-property: transform, opacity;
+}
+
+.tally-hero__copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.tally-hero__eyebrow,
+.tally-dock__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: var(--color-primary-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 750;
+  letter-spacing: 1.6px;
+}
+
+.tally-hero__eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+
+.tally-hero__headline {
+  margin: 26px 0 0;
+  color: var(--color-text);
+  font-size: clamp(3.1rem, 5.2vw, 4.65rem);
+  font-weight: 720;
+  letter-spacing: -0.075em;
+  line-height: 0.99;
+}
+
+.tally-hero__headline-animation {
+  display: block;
+}
+
+.tally-hero__headline-lines > span {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0.045em 0.06em 0.085em 0;
+}
+
+.tally-hero__headline-lines .is-accent {
+  color: var(--color-primary);
+}
+
+.tally-hero__letter {
+  display: inline-block;
+}
+
+.tally-hero__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.tally-hero__lede {
+  max-width: 410px;
+  margin: 24px 0 0;
+  color: var(--color-muted);
+  font-size: clamp(var(--font-size-md), 1.7vw, var(--font-size-lg));
+  line-height: 1.65;
+}
+
+.tally-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.tally-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tally-button--primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  box-shadow: 0 7px 18px rgb(0 128 128 / 17%);
+  color: var(--color-primary-contrast);
+}
+
+.tally-button--primary:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+}
+
+.tally-button--secondary {
+  border-color: var(--color-border);
+  background: rgb(255 255 255 / 74%);
+  color: var(--color-text);
+}
+
+.tally-button--secondary:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-primary-strong);
+}
+
+.tally-hero__error {
+  margin: 12px 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.tally-hero__trust {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 32px;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 550;
+}
+
+.tally-hero__trust-mark {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.tally-hero__trust-mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tally-hero__workbench {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.tally-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  margin: 0 auto 15px;
+  padding: 5px;
+  overflow-x: auto;
+  border: 1px solid rgb(220 231 229 / 80%);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 76%);
+  box-shadow: var(--shadow-sm);
+  scrollbar-width: none;
+}
+
+.tally-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tally-tabs__button {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tally-tabs__button.is-active {
+  background: transparent;
+  color: var(--color-primary-contrast);
+}
+
+.tally-tabs__button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-primary);
+  box-shadow: 0 3px 9px rgb(0 100 95 / 16%);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.tally-tabs__button.is-active::before {
+  opacity: 1;
+}
+
+.tally-board {
+  --lx: 50%;
+  --ly: 50%;
+
+  position: relative;
+  overflow: hidden;
+  contain: layout paint;
+  padding: 19px;
+  border: 1px solid rgb(219 230 227 / 92%);
+  border-radius: 23px;
+  background:
+    radial-gradient(
+      240px circle at var(--lx) var(--ly),
+      rgb(255 255 255 / 92%),
+      rgb(255 255 255 / 0%) 75%
+    ),
+    linear-gradient(145deg, rgb(255 255 255 / 94%), rgb(243 248 246 / 94%));
+  box-shadow:
+    0 22px 65px rgb(36 73 66 / 10%),
+    0 3px 9px rgb(36 73 66 / 4%),
+    inset 0 1px 0 rgb(255 255 255 / 92%);
+}
+
+.tally-board__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 2px 15px;
+}
+
+.tally-board__title {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 750;
+}
+
+.tally-board__sample {
+  padding: 5px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 78%);
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
+}
+
+.tally-board__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  perspective: 900px;
+}
+
+.tally-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  min-height: 126px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 13px 12px 12px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 13px;
+  background: var(--color-surface);
+  box-shadow: 0 3px 9px rgb(31 65 58 / 5%);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tally-tile::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 13px 24px rgb(31 65 58 / 13%),
+    0 4px 8px rgb(31 65 58 / 5%);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.tally-tile.is-selected {
+  z-index: 2;
+  border-color: rgb(0 128 128 / 24%);
+}
+
+.tally-tile.is-selected::before {
+  opacity: 1;
+}
+
+.tally-tile > span {
+  position: relative;
+  z-index: 1;
+}
+
+.tally-tile__top,
+.tally-tile__identity,
+.tally-tile__bottom {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.tally-tile__top,
+.tally-tile__bottom {
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tally-tile__identity {
+  gap: 7px;
+}
+
+.tally-tile__icon-wrap {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.tally-tile__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.tally-tile__label {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tally-tile__check {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.tally-tile__check svg {
+  width: 12px;
+  height: 12px;
+}
+
+.tally-tile__headline {
+  display: block;
+  overflow: hidden;
+  margin: 10px 0 7px;
+  color: var(--color-text);
+  font-size: clamp(11px, 1.15vw, 14px);
+  font-weight: 750;
+  letter-spacing: -0.25px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tally-tile__detail {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tally-tile__tag {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.tally-tile__tag.is-success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.tally-tile__tag.is-danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.tally-board__sweep {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent,
+    rgb(255 255 255 / 35%),
+    rgb(255 255 255 / 9%),
+    transparent
+  );
+}
+
+.tally-dock {
+  margin-top: 15px;
+  padding: 17px 19px 16px;
+  border: 1px solid rgb(220 231 229 / 86%);
+  border-radius: 17px;
+  background: rgb(255 255 255 / 95%);
+  box-shadow:
+    0 12px 32px rgb(31 65 58 / 7%),
+    inset 0 1px 0 rgb(255 255 255 / 95%);
+}
+
+.tally-dock__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tally-dock__eyebrow {
+  font-size: 9px;
+  letter-spacing: 1.3px;
+}
+
+.tally-dock__count {
+  height: 26px;
+  overflow: hidden;
+  margin-top: 4px;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+
+.tally-dock__count span {
+  display: inline-block;
+}
+
+.tally-dock__reset {
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tally-dock__reset:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary-strong);
+}
+
+.tally-dock__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-height: 30px;
+  margin-top: 12px;
+}
+
+.tally-dock__chip {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 4px 10px;
+  border: 1px solid var(--color-primary-soft);
+  border-radius: var(--radius-pill);
+  background: #f2f9f7;
+  color: var(--color-primary-strong);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tally-dock__chip:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.tally-dock__chip span {
+  font-size: 15px;
+  line-height: 0.8;
+}
+
+.tally-dock__empty {
+  min-height: 30px;
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+}
+
+.tally-dock__cta {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 43px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  padding: 0 14px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tally-dock__cta::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 5px 12px rgb(0 128 128 / 12%);
+  content: '';
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.tally-dock__cta:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+}
+
+.tally-dock__cta.is-disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-muted);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.tally-dock__cta.is-disabled::before {
+  opacity: 0;
+}
+
+@keyframes tally-beam-drift {
+  from {
+    transform: translate3d(-1.5%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(1.5%, 0, 0);
+  }
+}
+
+@media (max-width: 980px) {
+  .tally-hero {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 28px;
+  }
+
+  .tally-hero__headline {
+    font-size: clamp(2.9rem, 5.3vw, 4rem);
+  }
+
+  .tally-board {
+    padding: 15px;
+  }
+
+  .tally-board__tiles {
+    gap: 9px;
+  }
+
+  .tally-tile {
+    min-height: 119px;
+    padding: 11px 9px 10px;
+  }
+
+  .tally-tile__icon-wrap {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .tally-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    min-height: 0;
+    padding: 54px 0 72px;
+  }
+
+  .tally-hero__copy {
+    max-width: 590px;
+  }
+
+  .tally-hero__headline {
+    margin-top: 21px;
+    font-size: clamp(3.5rem, 11vw, 5rem);
+  }
+
+  .tally-hero__lede {
+    max-width: 480px;
+    margin-top: 18px;
+  }
+
+  .tally-hero__actions {
+    margin-top: 22px;
+  }
+
+  .tally-hero__trust {
+    margin-top: 24px;
+  }
+
+  .tally-tabs {
+    width: 100%;
+    justify-content: flex-start;
+    margin-bottom: 12px;
+    border-radius: 13px;
+  }
+
+  .tally-tabs__button {
+    padding: 0 13px;
+  }
+
+  .tally-board {
+    padding: 16px;
+    border-radius: 19px;
+  }
+
+  .tally-board__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tally-tile {
+    min-height: 122px;
+    padding: 12px;
+  }
+
+  .tally-tile__headline {
+    font-size: var(--font-size-sm);
+  }
+
+  .tally-tile__detail {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .tally-hero {
+    padding-top: 40px;
+  }
+
+  .tally-hero__headline {
+    font-size: clamp(3rem, 12vw, 3.6rem);
+  }
+
+  .tally-board {
+    padding: 12px;
+  }
+
+  .tally-tile {
+    min-height: 118px;
+    padding: 10px;
+  }
+
+  .tally-tile__label {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tally-hero__beam {
+    animation: none;
+  }
+
+  .tally-hero button:active,
+  .tally-hero a:active {
+    transform: none;
+  }
+}
