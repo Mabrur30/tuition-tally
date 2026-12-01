@@ -1,0 +1,10 @@
+Context: TuitionTally. Stack: React (Vite), Node, Express, MongoDB with Mongoose. The database connection and /health route work. The client Students page and client/src/api/students.js already exist. server/src/validation/student.js already exists. Follow AGENTS.md.
+Task: Build the Students server side only. Do not rewrite the client.
+
+- First read client/src/api/students.js and match the exact routes, methods, and response shapes it expects.
+- Create the Student Mongoose model in server/src/models/.
+- Create the CRUD routes in server/src/routes/ and mount them in index.js.
+- Reuse the existing validation. Return clear error messages with correct status codes (400 for bad input, 404 for not found).
+  Rules: keep functions small, do not read or print .env, run ESLint and Prettier, add route tests with a mocked model.
+  Done when: with both apps running I can add a student in the browser, refresh, and still see it. Edit and delete work. An empty name or a negative fee is rejected.
+  First give a short plan and wait for my approval before writing code.

@@ -3,8 +3,8 @@
 TuitionTally is a web app for tutors to manage students, attendance, lesson
 notes, and monthly fees.
 
-The current backend setup connects to MongoDB and exposes a health check.
-Student models and CRUD routes are not included yet.
+The backend connects to MongoDB, exposes a health check, and provides student
+CRUD routes at `/api/students`.
 
 ## Requirements
 
