@@ -4,6 +4,7 @@ const express = require('express')
 const mongoose = require('mongoose')
 const connectToDatabase = require('./db')
 const attendanceRoutes = require('./routes/attendance')
+const paymentRoutes = require('./routes/payments')
 const studentRoutes = require('./routes/students')
 
 const app = express()
@@ -11,6 +12,7 @@ const port = Number(process.env.PORT || 5000)
 
 app.use(express.json())
 app.use('/api/attendance', attendanceRoutes)
+app.use('/api/payments', paymentRoutes)
 app.use('/api/students', studentRoutes)
 
 app.get('/health', (request, response) => {

@@ -6,6 +6,7 @@ import {
   updateStudent,
 } from './api/students.js'
 import AttendancePage from './AttendancePage.jsx'
+import PaymentsPage from './PaymentsPage.jsx'
 import './App.css'
 
 const EMPTY_STUDENT = {
@@ -108,6 +109,14 @@ function App() {
           >
             Attendance
           </button>
+          <button
+            aria-current={activePage === 'payments' ? 'page' : undefined}
+            className="page-nav-button"
+            onClick={() => setActivePage('payments')}
+            type="button"
+          >
+            Payments
+          </button>
         </nav>
         <span className={`api-status ${apiStatus}`}>
           <span className="status-dot" />
@@ -121,6 +130,8 @@ function App() {
 
       {activePage === 'attendance' ? (
         <AttendancePage />
+      ) : activePage === 'payments' ? (
+        <PaymentsPage />
       ) : (
         <section className="students-page" aria-labelledby="page-title">
           <div className="page-heading">

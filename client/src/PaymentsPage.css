@@ -1,0 +1,135 @@
+.payment-layout {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.8fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.payment-form-panel,
+.payment-list-panel {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #e6e9e2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(34 58 45 / 4%);
+}
+
+.payment-form-panel h2,
+.payment-list-panel h2 {
+  margin: 0;
+  color: #1d4035;
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+
+.payment-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.payment-form label {
+  display: grid;
+  gap: 7px;
+  color: #45554b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.payment-form input,
+.payment-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #d8ded7;
+  border-radius: 8px;
+  background: #fff;
+  color: #263d33;
+  font: inherit;
+  font-weight: 400;
+}
+
+.payment-form input:focus,
+.payment-form select:focus {
+  border-color: #39805f;
+  outline: 3px solid rgb(57 128 95 / 14%);
+}
+
+.payment-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.payment-list-panel .list-heading {
+  align-items: flex-start;
+}
+
+.payment-list-panel .list-heading h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.payment-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payment-list li {
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0eb;
+}
+
+.payment-list li:last-child {
+  border-bottom: 0;
+}
+
+.payment-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.payment-summary strong {
+  color: #1d4035;
+  font-size: 17px;
+}
+
+.payment-summary span,
+.payment-month {
+  color: #78847b;
+  font-size: 12px;
+}
+
+.payment-month {
+  margin: 5px 0 0;
+}
+
+.payment-note {
+  margin: 7px 0 0;
+  color: #45554b;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .payment-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-form-panel,
+  .payment-list-panel {
+    padding: 19px;
+  }
+}
+
+@media (max-width: 460px) {
+  .payment-fields {
+    grid-template-columns: 1fr;
+  }
+}

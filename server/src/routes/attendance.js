@@ -2,10 +2,8 @@ const express = require('express')
 const mongoose = require('mongoose')
 const Attendance = require('../models/Attendance')
 const Student = require('../models/Student')
-const {
-  parseDayDate,
-  validateAttendanceInput,
-} = require('../validation/attendance')
+const { parseDayDate } = require('../validation/date')
+const { validateAttendanceInput } = require('../validation/attendance')
 
 function sendValidationError(response, errors) {
   return response.status(400).json({

@@ -7,7 +7,11 @@ The backend connects to MongoDB, exposes a health check, and provides student
 CRUD routes at `/api/students`. Attendance can be marked or updated at
 `POST /api/attendance`, listed by student at
 `GET /api/attendance/student/:studentId`, and listed by day at
-`GET /api/attendance/date/:date`.
+`GET /api/attendance/date/:date`. Payments can be recorded at
+`POST /api/payments`, listed by student at
+`GET /api/payments/student/:studentId`, listed by month at
+`GET /api/payments/month/:month`, and deleted at
+`DELETE /api/payments/:id`.
 
 ## Requirements
 

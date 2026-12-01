@@ -1,13 +1,5 @@
 const mongoose = require('mongoose')
-
-function parseDayDate(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return null
-  }
-
-  const date = new Date(`${value}T00:00:00.000Z`)
-  return date.toISOString().slice(0, 10) === value ? date : null
-}
+const { parseDayDate } = require('./date')
 
 function validateAttendanceInput(input) {
   const data =
@@ -48,4 +40,4 @@ function validateAttendanceInput(input) {
   }
 }
 
-module.exports = { parseDayDate, validateAttendanceInput }
+module.exports = { validateAttendanceInput }
