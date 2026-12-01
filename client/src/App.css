@@ -40,6 +40,34 @@
   font-size: 20px;
 }
 
+.primary-navigation {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid #e6e9e2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.page-nav-button {
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #68746d;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.page-nav-button[aria-current='page'] {
+  background: #eaf3eb;
+  color: #286046;
+}
+
 .api-status {
   display: inline-flex;
   align-items: center;
@@ -328,6 +356,12 @@ td:last-child {
 
   .brand {
     font-size: 17px;
+  }
+
+  .primary-navigation {
+    order: 3;
+    width: 100%;
+    justify-content: center;
   }
 
   .api-status {

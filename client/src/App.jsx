@@ -5,6 +5,7 @@ import {
   getStudents,
   updateStudent,
 } from './api/students.js'
+import AttendancePage from './AttendancePage.jsx'
 import './App.css'
 
 const EMPTY_STUDENT = {
@@ -15,6 +16,7 @@ const EMPTY_STUDENT = {
 }
 
 function App() {
+  const [activePage, setActivePage] = useState('students')
   const [apiStatus, setApiStatus] = useState('checking')
   const [students, setStudents] = useState([])
   const [editingStudent, setEditingStudent] = useState(null)
@@ -89,6 +91,24 @@ function App() {
           <span className="brand-mark">T</span>
           <span>TuitionTally</span>
         </a>
+        <nav className="primary-navigation" aria-label="Main navigation">
+          <button
+            aria-current={activePage === 'students' ? 'page' : undefined}
+            className="page-nav-button"
+            onClick={() => setActivePage('students')}
+            type="button"
+          >
+            Students
+          </button>
+          <button
+            aria-current={activePage === 'attendance' ? 'page' : undefined}
+            className="page-nav-button"
+            onClick={() => setActivePage('attendance')}
+            type="button"
+          >
+            Attendance
+          </button>
+        </nav>
         <span className={`api-status ${apiStatus}`}>
           <span className="status-dot" />
           {apiStatus === 'checking'
@@ -99,67 +119,71 @@ function App() {
         </span>
       </header>
 
-      <section className="students-page" aria-labelledby="page-title">
-        <div className="page-heading">
-          <div>
-            <p className="eyebrow">YOUR TUTORING, IN ONE PLACE</p>
-            <h1 id="page-title">Students</h1>
-            <p className="intro">
-              Keep your student details together and up to date.
-            </p>
-          </div>
-          <span className="student-count">
-            {students.length} {students.length === 1 ? 'student' : 'students'}
-          </span>
-        </div>
-
-        {error && (
-          <p className="message error-message" role="alert">
-            {error}
-          </p>
-        )}
-        {notice && (
-          <p className="message success-message" role="status">
-            {notice}
-          </p>
-        )}
-
-        <div className="students-layout">
-          <section className="panel form-panel" aria-labelledby="form-title">
-            <h2 id="form-title">
-              {editingStudent ? 'Edit student' : 'Add a student'}
-            </h2>
-            <StudentForm
-              key={editingStudent?._id ?? 'new-student'}
-              student={editingStudent ?? EMPTY_STUDENT}
-              isSaving={saving}
-              onSave={handleSave}
-              onCancel={() => setEditingStudent(null)}
-            />
-          </section>
-
-          <section className="panel list-panel" aria-labelledby="list-title">
-            <div className="list-heading">
-              <h2 id="list-title">Your students</h2>
-              <button
-                className="refresh-button"
-                type="button"
-                onClick={loadStudents}
-                disabled={loading}
-              >
-                Refresh
-              </button>
+      {activePage === 'attendance' ? (
+        <AttendancePage />
+      ) : (
+        <section className="students-page" aria-labelledby="page-title">
+          <div className="page-heading">
+            <div>
+              <p className="eyebrow">YOUR TUTORING, IN ONE PLACE</p>
+              <h1 id="page-title">Students</h1>
+              <p className="intro">
+                Keep your student details together and up to date.
+              </p>
             </div>
-            <StudentList
-              students={students}
-              isLoading={loading}
-              deletingId={deletingId}
-              onEdit={setEditingStudent}
-              onDelete={handleDelete}
-            />
-          </section>
-        </div>
-      </section>
+            <span className="student-count">
+              {students.length} {students.length === 1 ? 'student' : 'students'}
+            </span>
+          </div>
+
+          {error && (
+            <p className="message error-message" role="alert">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p className="message success-message" role="status">
+              {notice}
+            </p>
+          )}
+
+          <div className="students-layout">
+            <section className="panel form-panel" aria-labelledby="form-title">
+              <h2 id="form-title">
+                {editingStudent ? 'Edit student' : 'Add a student'}
+              </h2>
+              <StudentForm
+                key={editingStudent?._id ?? 'new-student'}
+                student={editingStudent ?? EMPTY_STUDENT}
+                isSaving={saving}
+                onSave={handleSave}
+                onCancel={() => setEditingStudent(null)}
+              />
+            </section>
+
+            <section className="panel list-panel" aria-labelledby="list-title">
+              <div className="list-heading">
+                <h2 id="list-title">Your students</h2>
+                <button
+                  className="refresh-button"
+                  type="button"
+                  onClick={loadStudents}
+                  disabled={loading}
+                >
+                  Refresh
+                </button>
+              </div>
+              <StudentList
+                students={students}
+                isLoading={loading}
+                deletingId={deletingId}
+                onEdit={setEditingStudent}
+                onDelete={handleDelete}
+              />
+            </section>
+          </div>
+        </section>
+      )}
 
       <footer className="footer">
         <span>Made for tutors, with care.</span>
